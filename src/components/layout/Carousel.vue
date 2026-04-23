@@ -12,17 +12,19 @@
 import {ref} from "vue";
 import {websiteCarousel} from "@/api/website";
 
-const imgList = ref<string[]>([
-  '/image/carousel_1.jpg',
-  '/image/carousel_2.jpg',
-  '/image/carousel_3.jpg',
-  '/image/carousel_4.jpg',
-])
+const imgList = ref<string[]>([])
 
 const getWebsiteCarousel = async () => {
   const res = await websiteCarousel()
   if (res.code === 0 && res.data.length !== 0) {
     imgList.value = res.data
+  }else{
+    imgList.value = [
+      // '/image/carousel_1.jpg',
+  '/image/carousel_2.jpg',
+  '/image/carousel_3.jpg',
+  // '/image/carousel_4.jpg',
+]
   }
 }
 
