@@ -20,10 +20,10 @@
         </div>
         <div class="filing">
           <el-image src="/image/filing.png" alt=""/>
-          <el-link href="https://beian.miit.gov.cn/#/Integrated/index" :underline="false">
+          <el-link href="https://beian.miit.gov.cn/#/Integrated/index" underline="never">
             {{ websiteStore.state.websiteInfo.icp_filing }}
           </el-link>
-          <el-link :href=publicSecurityFilingLink :underline="false">
+          <el-link :href=publicSecurityFilingLink underline="never">
             {{ websiteStore.state.websiteInfo.public_security_filing }}
           </el-link>
         </div>
@@ -33,14 +33,14 @@
             <el-tag type="info" size="large">{{ websiteStore.state.websiteInfo.version }}</el-tag>
           </div>
           <div class="social-link">
-            <el-link v-for="socialLink in socialLinks" :href=socialLink.url :underline="false">
+            <el-link v-for="socialLink in socialLinks" :href=socialLink.url underline="never">
               <el-image :src=socialLink.src :alt=socialLink.alt></el-image>
             </el-link>
           </div>
         </div>
       </div>
       <div class="footer-right">
-        <el-image src="/image/xiaochun_character_transparent.png" alt=""/>
+        <!-- <el-image src="/image/xiaochun_character_transparent.png" alt=""/> -->
       </div>
     </div>
   </div>

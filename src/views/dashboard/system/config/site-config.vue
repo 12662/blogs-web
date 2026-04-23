@@ -589,11 +589,11 @@ const addCarouse = async (url: string) => {
   }
 }
 
-const handleCarouselSuccess = (res: ApiResponse<ImageUploadResponse>) => {
+const handleCarouselSuccess = async (res: ApiResponse<ImageUploadResponse>) => {
   if (res.code === 0) {
-    addCarouse(res.data.url)
+    await addCarouse(res.data.url)
     ElMessage.success(res.msg)
-    getCarouseList()
+    await getCarouseList()
   }
 }
 
