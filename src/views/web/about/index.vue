@@ -4,7 +4,55 @@
     <el-container class="main-content">
       <div class="container">
         <el-main>
-          <MdPreview :modelValue="text"/>
+          <div class="about-card">
+            <MdPreview :modelValue="text"/>
+          </div>
+          <!-- 移动端分块展示，避免长 Markdown 挤在一个大卡片里 -->
+          <div class="about-mobile-cards">
+            <section class="tech-group">
+              <h2>后端技术栈</h2>
+              <div class="tech-card">
+                <h3>Web 框架</h3>
+                <p>Gin、Gin-Contrib Sessions，用于构建 RESTful API 和会话管理。</p>
+              </div>
+              <div class="tech-card">
+                <h3>数据存储</h3>
+                <p>GORM、MySQL、Redis，负责关系型数据、缓存和会话存储。</p>
+              </div>
+              <div class="tech-card">
+                <h3>认证与安全</h3>
+                <p>JWT、Base64Captcha，用于用户身份认证、授权和验证码校验。</p>
+              </div>
+              <div class="tech-card">
+                <h3>服务能力</h3>
+                <p>Zap 日志、Cron 定时任务、Email 邮件、七牛云文件上传、Elasticsearch 搜索。</p>
+              </div>
+            </section>
+
+            <section class="tech-group">
+              <h2>前端技术栈</h2>
+              <div class="tech-card">
+                <h3>核心框架</h3>
+                <p>Vue 3、TypeScript、Vite，提供组件化开发、类型约束和快速构建能力。</p>
+              </div>
+              <div class="tech-card">
+                <h3>应用能力</h3>
+                <p>Vue Router、Pinia、Axios，负责路由、状态管理和接口通信。</p>
+              </div>
+              <div class="tech-card">
+                <h3>界面与展示</h3>
+                <p>Element Plus、Sass、ECharts，用于 UI 组件、样式组织和数据可视化。</p>
+              </div>
+            </section>
+
+            <section class="tech-group">
+              <h2>开发工具</h2>
+              <div class="tech-card">
+                <h3>工程效率</h3>
+                <p>unplugin-auto-import、unplugin-vue-components、vue-tsc，减少重复导入并提升类型检查质量。</p>
+              </div>
+            </section>
+          </div>
         </el-main>
       </div>
     </el-container>
@@ -143,6 +191,100 @@ TypeScript 与 Vue 配合的类型检查工具，确保在开发过程中发现�
       display: flex;
       max-width: 1400px;
       width: 100%;
+
+      .el-main {
+        width: 100%;
+      }
+
+      .about-card {
+        width: 100%;
+      }
+
+      .about-mobile-cards {
+        display: none;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .about {
+    .main-content {
+      margin-top: 62px;
+      padding: 16px 12px 24px;
+      box-sizing: border-box;
+
+      .container {
+        display: block;
+
+        .el-main {
+          padding: 0;
+        }
+
+        .about-card {
+          display: none;
+        }
+
+        .about-mobile-cards {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+
+        .tech-group {
+          padding: 14px;
+          border: 1px solid var(--el-border-color-lighter);
+          border-radius: 8px;
+          background-color: #fff;
+          box-shadow: 0 8px 24px rgba(31, 45, 61, 0.08);
+          box-sizing: border-box;
+
+          h2 {
+            margin: 0 0 12px;
+            color: var(--el-text-color-primary);
+            font-size: 20px;
+            line-height: 1.35;
+          }
+        }
+
+        .tech-card {
+          padding: 12px;
+          border: 1px solid var(--el-border-color-lighter);
+          border-radius: 8px;
+          background-color: var(--el-fill-color-lighter);
+          text-align: left;
+
+          & + .tech-card {
+            margin-top: 10px;
+          }
+
+          h3 {
+            margin: 0 0 6px;
+            color: var(--el-text-color-primary);
+            font-size: 16px;
+            line-height: 1.4;
+          }
+
+          p {
+            margin: 0;
+            color: var(--el-text-color-regular);
+            font-size: 14px;
+            line-height: 1.7;
+          }
+        }
+
+        :deep(.md-editor-preview-wrapper) {
+          padding: 0;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .about {
+    .main-content {
+      padding: 14px 10px 22px;
     }
   }
 }

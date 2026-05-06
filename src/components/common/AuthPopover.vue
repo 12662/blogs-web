@@ -1,6 +1,13 @@
 <template>
   <div class="auth-popover">
-    <el-popover v-if="isLoggedIn" width="280" trigger="click">
+    <el-popover
+        v-if="isLoggedIn"
+        width="240px"
+        trigger="click"
+        placement="bottom-end"
+        popper-class="auth-popover-popper"
+        :popper-options="{modifiers:[{name:'preventOverflow',options:{boundary:'viewport',padding:8}},{name:'flip',options:{fallbackPlacements:['bottom-end','bottom','bottom-start']}}]}"
+    >
       <template #reference>
         <el-avatar :size="36" :src="userStore.state.userInfo.avatar"/>
       </template>
@@ -24,7 +31,14 @@
       </template>
     </el-popover>
 
-    <el-popover v-else :visible="popoverVisible" width="280">
+    <el-popover
+        v-else
+        :visible="popoverVisible"
+        width="240px"
+        placement="bottom-end"
+        popper-class="auth-popover-popper"
+        :popper-options="{modifiers:[{name:'preventOverflow',options:{boundary:'viewport',padding:8}},{name:'flip',options:{fallbackPlacements:['bottom-end','bottom','bottom-start']}}]}"
+    >
       <template #reference>
         <el-avatar :size="36" :icon="User" src=""
                    @click="layoutStore.state.popoverVisible = !layoutStore.state.popoverVisible"/>
@@ -40,6 +54,7 @@
               登录
               <el-dialog
                   v-model="loginVisible"
+                  class="auth-dialog"
                   width="500"
                   destroy-on-close
                   align-center
@@ -60,6 +75,7 @@
               注册
               <el-dialog
                   v-model="registerVisible"
+                  class="auth-dialog"
                   width="640"
                   destroy-on-close
                   align-center
@@ -80,6 +96,7 @@
               找回密码
               <el-dialog
                   v-model="forgotPasswordVisible"
+                  class="auth-dialog"
                   width="570"
                   destroy-on-close
                   align-center
@@ -198,7 +215,6 @@ const qqLogin = async () => {
 <style scoped lang="scss">
 .auth-popover {
   --el-text-color-disabled: transparent;
-
   .el-avatar--icon {
     font-size: 24px;
   }
@@ -230,8 +246,7 @@ const qqLogin = async () => {
   }
 
   .container {
-    background-color: white;
-
+    background-color: transparent;
     .el-row {
       padding: 20px;
     }
@@ -282,7 +297,7 @@ const qqLogin = async () => {
     }
 
     .container {
-      background-color: white;
+      background-color: transparent;
 
       .el-divider {
         --el-bg-color: transparent;
@@ -317,6 +332,71 @@ const qqLogin = async () => {
 
   .el-popper__arrow:before {
     background-color: transparent;
+  }
+}
+
+@media (max-width: 768px) {
+  .auth-popover-popper.el-popover.el-popper {
+    position: fixed !important;
+    top: 64px !important;
+    right: 10px !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: min(220px, calc(100vw - 20px)) !important;
+    max-width: calc(100vw - 20px);
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(31, 45, 61, 0.16);
+
+    .el-popper__arrow {
+      display: none;
+    }
+
+    .default,
+    .container {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    .title {
+      height: auto;
+      min-height: 48px;
+      padding: 10px 12px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    .auth-button {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 0 8px;
+
+      .button-item {
+        width: auto;
+        min-width: 0;
+        font-size: 13px;
+
+        .el-button {
+          --el-font-size-base: 26px;
+          width: 44px;
+          height: 44px;
+        }
+      }
+    }
+
+    .container {
+      .el-divider {
+        margin: 12px 0;
+      }
+    }
+  }
+
+  .auth-dialog.el-dialog {
+    width: calc(100vw - 24px) !important;
+    max-width: 640px;
   }
 }
 </style>

@@ -60,9 +60,22 @@ const websiteStore = useWebsiteStore()
 
 .web-navbar .logo {
   display: flex;
+  align-items: center;
+  overflow: hidden;
 
   .el-image {
+    width: 60px;
+    height: 60px;
     padding: 5px;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  :deep(.el-image__inner) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 
   .brand-info {
@@ -75,6 +88,25 @@ const websiteStore = useWebsiteStore()
 
     > div:nth-child(2) {
       font-size: 12px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .web-navbar .logo {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+
+    /* 移动端顶部仅展示网站图标，避免博客标题挤占导航空间 */
+    .brand-info {
+      display: none;
+    }
+
+    .el-image {
+      width: 44px;
+      height: 44px;
+      padding: 4px;
     }
   }
 }

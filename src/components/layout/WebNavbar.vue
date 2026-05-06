@@ -130,4 +130,76 @@ const menuList: MenuItem[] = [
     }
   }
 }
+
+@media (max-width: 768px) {
+  .web-navbar {
+    overflow: hidden;
+
+    &.show {
+      .container {
+        margin-top: 0;
+      }
+    }
+
+    .container {
+      align-items: center;
+      padding: 6px 8px;
+      box-sizing: border-box;
+      overflow: hidden;
+
+      .logo {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+      }
+
+      .web-menu {
+        flex: 1;
+        min-width: 0;
+        margin-left: 8px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+
+        .el-menu {
+          width: max-content;
+          min-width: 100%;
+          height: 44px;
+          --el-menu-item-font-size: 15px;
+
+          .el-menu-item {
+            height: 44px;
+            line-height: 44px;
+            padding: 0 14px;
+          }
+        }
+      }
+
+      .auth-popover {
+        flex: 0 0 auto;
+        padding-right: 0;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .web-navbar {
+    .container {
+      .web-menu {
+        .el-menu {
+          --el-menu-item-font-size: 14px;
+
+          .el-menu-item {
+            padding: 0 12px;
+          }
+        }
+      }
+    }
+  }
+}
 </style>

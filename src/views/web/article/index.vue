@@ -3,6 +3,18 @@
     <web-navbar :noScroll="true"/>
     <el-container class="main-content">
       <div class="container">
+        <!-- 移动端弹出式目录，不占用正文布局空间 -->
+        <input id="mobile-catalog-toggle" class="mobile-catalog-toggle" type="checkbox"/>
+        <label class="mobile-catalog-button" for="mobile-catalog-toggle">目录</label>
+        <label class="mobile-catalog-mask" for="mobile-catalog-toggle"></label>
+        <div class="mobile-catalog-drawer">
+          <div class="mobile-catalog-header">
+            <span>目录</span>
+            <label for="mobile-catalog-toggle">关闭</label>
+          </div>
+          <MdCatalog :editorId="mdID" :scrollElement="scrollElement" :offsetTop="80" :scrollElementOffsetTop="64"/>
+        </div>
+
         <el-main>
           <div class="info">
             <el-row class="title">{{ articleInfo.title }}</el-row>
@@ -314,10 +326,292 @@ watch(() => layoutStore.state.shouldRefreshCommentList, (newVal) => {
   }
 }
 
+.mobile-catalog-toggle,
+.mobile-catalog-button,
+.mobile-catalog-mask,
+.mobile-catalog-drawer {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .article {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #fff;
+
+    /* 移动端铺满视口背景，去掉右侧露出的灰边 */
+    &::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-color: #fff;
+    }
+
+    .main-content {
+      margin-top: 62px;
+      padding: 14px 12px 24px;
+      box-sizing: border-box;
+      overflow-x: hidden;
+
+      .container {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+
+        .el-main {
+          width: 100%;
+          max-width: 100%;
+          padding: 0;
+          overflow-x: hidden;
+
+          .info {
+            padding: 16px;
+            border-radius: 8px;
+            background-color: #fff;
+
+            .title {
+              font-size: 22px;
+              line-height: 1.35;
+            }
+
+            .time {
+              line-height: 1.6;
+            }
+
+            .tags {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 6px;
+              line-height: 1.8;
+            }
+          }
+
+          :deep(.md-editor-preview-wrapper) {
+            padding: 18px 0;
+          }
+
+          :deep(.md-editor-preview) {
+            font-size: 15px;
+            line-height: 1.8;
+            word-break: break-word;
+            overflow-x: hidden;
+          }
+
+          :deep(.md-editor-code) {
+            position: relative;
+            z-index: 0;
+            width: 100%;
+            max-width: 100%;
+            margin-top: 12px;
+            margin-bottom: 18px;
+            box-sizing: border-box;
+            overflow-x: auto;
+          }
+
+          :deep(pre),
+          :deep(code) {
+            max-width: 100%;
+          }
+
+          :deep(.md-editor-preview h1) {
+            font-size: 26px;
+            line-height: 1.35;
+          }
+
+          :deep(.md-editor-preview h2) {
+            font-size: 22px;
+            line-height: 1.4;
+          }
+
+          .comment {
+            padding-top: 16px;
+
+            .operation {
+              gap: 12px;
+              align-items: center;
+
+              .button-group {
+                display: flex;
+                gap: 8px;
+
+                .el-button {
+                  margin-left: 0;
+                }
+              }
+            }
+          }
+        }
+
+        /* 手机端隐藏桌面侧栏目录，避免挤压正文 */
+        .el-aside {
+          display: none;
+        }
+      }
+    }
+  }
+
+  .mobile-catalog-button {
+    display: flex;
+    position: fixed;
+    right: 14px;
+    bottom: 22px;
+    z-index: 2147483600;
+    width: 48px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--el-color-primary);
+    color: #fff;
+    font-size: 14px;
+  }
+
+  .mobile-catalog-mask {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483601;
+    background-color: rgba(0, 0, 0, 0.18);
+  }
+
+  .mobile-catalog-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 2147483602;
+    display: block;
+    width: min(82vw, 320px);
+    height: 100vh;
+    padding: 16px;
+    box-sizing: border-box;
+    background-color: #fff;
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+    overflow-y: auto;
+    isolation: isolate;
+  }
+
+  .mobile-catalog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+
+    span {
+      color: var(--el-text-color-primary);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    label {
+      color: var(--el-color-primary);
+      font-size: 14px;
+    }
+  }
+
+  .mobile-catalog-toggle:not(:checked) ~ .mobile-catalog-mask {
+    display: none;
+  }
+
+  .mobile-catalog-toggle:checked ~ .mobile-catalog-drawer {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .article {
+    .main-content {
+      padding: 12px 8px 22px;
+    }
+  }
+
+  .mobile-catalog-drawer {
+    width: min(86vw, 300px);
+  }
+}
+
 .el-popover.el-popper {
   .el-image {
     height: 50px;
     width: 50px;
+  }
+}
+</style>
+
+<style lang="scss">
+@media (max-width: 768px) {
+  html,
+  body,
+  #app {
+    width: 100%;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden;
+    background-color: #fff;
+  }
+
+  .article {
+    position: relative;
+    width: 100vw;
+    max-width: 100vw;
+    min-height: 100vh;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden;
+    background-color: #fff;
+  }
+
+  .article .main-content,
+  .article .container,
+  .article .el-main {
+    width: 100%;
+    max-width: 100%;
+    margin-right: 0 !important;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  .article .md-editor,
+  .article .md-editor-preview-wrapper,
+  .article .md-editor-preview {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .article .md-editor-code,
+  .article .md-editor-code-block,
+  .article .md-editor-code-head,
+  .article .md-editor-code-content,
+  .article pre {
+    position: relative;
+    z-index: 0 !important;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .article .md-editor-code *,
+  .article .md-editor-code-block *,
+  .article pre * {
+    z-index: 0 !important;
+  }
+
+  .article .mobile-catalog-button {
+    z-index: 2147483600 !important;
+  }
+
+  .article .mobile-catalog-mask {
+    z-index: 2147483601 !important;
+  }
+
+  .article .mobile-catalog-drawer {
+    z-index: 2147483602 !important;
   }
 }
 </style>
