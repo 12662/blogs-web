@@ -1,5 +1,5 @@
 <template>
-  <div class="logo">
+  <div class="logo" @click="goIndex">
     <el-image
         :src="websiteStore.state.websiteInfo.logo===''?'/image/logo.png':websiteStore.state.websiteInfo.logo"
         alt=""/>
@@ -13,8 +13,13 @@
 
 <script setup lang="ts">
 import {useWebsiteStore} from "@/stores/website";
+import router from "@/router";
 
 const websiteStore = useWebsiteStore()
+
+const goIndex = () => {
+  router.push({name: "index"})
+}
 </script>
 
 <style scoped lang="scss">
@@ -22,6 +27,7 @@ const websiteStore = useWebsiteStore()
   .logo {
     display: flex;
     padding: 10px;
+    cursor: pointer;
 
     .el-image {
       height: 60px;
@@ -62,6 +68,7 @@ const websiteStore = useWebsiteStore()
   display: flex;
   align-items: center;
   overflow: hidden;
+  cursor: pointer;
 
   .el-image {
     width: 60px;

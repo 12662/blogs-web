@@ -227,10 +227,40 @@ function handleClick(subItem: MenuItem) {
 .collapsed .dashboard-menu .collapse-button .el-button {
   margin-right: auto;
 }
+
+@media (max-width: 768px) {
+  .dashboard-menu {
+    border-top: 1px solid var(--el-border-color-lighter);
+
+    .collapse-button {
+      display: none;
+    }
+
+    .el-menu {
+      max-height: 210px;
+      overflow-y: auto;
+      --el-menu-item-height: 44px;
+      --el-menu-sub-item-height: 40px;
+    }
+
+    :deep(.el-menu-item),
+    :deep(.el-sub-menu__title) {
+      padding-left: 16px !important;
+      padding-right: 12px;
+      font-size: 14px;
+    }
+  }
+}
 </style>
 
 <style lang="scss">
 .el-menu--popup {
   min-width: 140px;
+}
+
+@media (max-width: 768px) {
+  .el-menu--popup {
+    max-width: calc(100vw - 24px);
+  }
 }
 </style>

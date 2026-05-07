@@ -139,4 +139,54 @@ const articleCreateVisibleSynchronization = () => {
   height: 24px;
   width: 24px;
 }
+
+@media (max-width: 768px) {
+  .article-publish {
+    height: auto;
+    min-width: 0;
+    overflow-x: hidden;
+
+    .title {
+      display: block;
+
+      .left {
+        .el-form,
+        .el-form-item,
+        .el-form-item__content,
+        .el-input {
+          width: 100%;
+        }
+
+        .el-input {
+          min-width: 0;
+        }
+      }
+
+      .right {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-left: 0;
+        margin-bottom: 12px;
+
+        .el-switch {
+          margin-left: 0;
+          margin-right: 0;
+        }
+
+        .el-button {
+          flex: 1 1 calc(50% - 8px);
+          margin-left: 0;
+        }
+      }
+    }
+
+    .md-editor {
+      width: 100%;
+      height: 70vh;
+      min-height: 520px;
+    }
+  }
+}
 </style>

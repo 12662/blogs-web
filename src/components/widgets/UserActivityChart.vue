@@ -1,5 +1,5 @@
 <template>
-<div id="chart" :style="{height: '300px'}">
+<div id="chart" :style="{height: '300px', width: '100%'}">
 </div>
 </template>
 
@@ -13,7 +13,7 @@ import {
 import { LineChart } from 'echarts/charts';
 import { UniversalTransition } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
-import {defineProps, onMounted} from "vue";
+import {defineProps, onMounted, onUnmounted} from "vue";
 import type {UserChartResponse} from "@/api/user";
 
 const props = defineProps<{
@@ -28,6 +28,8 @@ echarts.use([
   CanvasRenderer,
   UniversalTransition
 ]);
+
+let resizeChart: (() => void) | undefined
 
 onMounted(() => {
   const chartDom = document.getElementById('chart');
@@ -70,10 +72,20 @@ onMounted(() => {
   };
 
   option && myChart.setOption(option);
+  resizeChart = () => myChart.resize()
+  window.addEventListener('resize', resizeChart)
+})
+
+onUnmounted(() => {
+  if (resizeChart) {
+    window.removeEventListener('resize', resizeChart)
+  }
 })
 
 </script>
 
 <style scoped lang="scss">
-
+#chart {
+  width: 100%;
+}
 </style>

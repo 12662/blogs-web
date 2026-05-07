@@ -27,7 +27,10 @@
               minlength="6"
           />
           <el-image :src="picPath" alt="" @click="emailVerify"/>
-          <el-button @click="sendCode">发送验证码</el-button>
+          <div></div>
+          <div>
+            <el-button @click="sendCode">发送验证码</el-button>
+          </div>
         </div>
       </el-form-item>
       <el-form-item label="邮箱验证码" prop="verification_code">
@@ -175,10 +178,100 @@ const submitForm = async () => {
     }
   }
 }
+
+@media (max-width: 768px) {
+  .forgot-password-form {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+
+    .forgot-password-image {
+      max-width: 82px;
+      margin-bottom: 8px;
+    }
+
+    .el-form {
+      width: 100%;
+
+      :deep(.el-form-item) {
+        display: block;
+        margin-bottom: 10px;
+      }
+
+      :deep(.el-form-item__label) {
+        justify-content: flex-start;
+        height: auto;
+        margin-bottom: 4px;
+        line-height: 1.4;
+        font-size: 14px;
+      }
+
+      :deep(.el-form-item__content) {
+        width: 100%;
+        display: flex;
+        justify-content: end;
+      }
+
+      :deep(.el-input__wrapper) {
+        min-height: 36px;
+        box-sizing: border-box;
+      }
+
+      :deep(.el-input__inner) {
+        height: 36px;
+        font-size: 14px;
+      }
+
+      :deep(.el-text) {
+        font-size: 13px;
+      }
+
+      .captcha {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 104px;
+        gap: 8px;
+        width: 100%;
+
+        .el-image {
+          width: 104px;
+          height: 36px;
+          overflow: hidden;
+          border-radius: 4px;
+        }
+
+        .el-button {
+          grid-column: 1 / -1;
+          width: auto;
+          justify-self: start;
+          height: 36px;
+          padding: 0 16px;
+          font-size: 14px;
+          margin-left: 0;
+        }
+      }
+
+      .el-button {
+        min-width: 96px;
+        height: 36px;
+        padding: 0 18px;
+        font-size: 15px;
+      }
+
+      > .el-form-item:last-child {
+        margin-bottom: 0;
+
+        .el-button {
+          width: auto;
+          margin-left: 0;
+        }
+      }
+    }
+  }
+}
 </style>
 
 <style lang="scss">
 .forgot-password-form .el-form .captcha .el-input__wrapper {
-  height: 40px;
+  height: 36px;
 }
 </style>

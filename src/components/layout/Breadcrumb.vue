@@ -21,4 +21,16 @@ const route = useRoute()
   padding-bottom: 15px;
   padding-top: 15px;
 }
+
+@media (max-width: 768px) {
+  .el-breadcrumb {
+    display: flex;
+    max-width: 100%;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    overflow: hidden;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
 </style>

@@ -88,4 +88,31 @@ const closeAllTags = () => {
     margin-left: auto;
   }
 }
+
+@media (max-width: 768px) {
+  .dashboard-tag {
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .el-tag {
+      flex: 0 0 auto;
+      margin-right: 0;
+      font-size: 13px;
+    }
+
+    .el-button {
+      flex: 0 0 auto;
+      margin-left: 0;
+      font-size: 13px;
+    }
+  }
+}
 </style>

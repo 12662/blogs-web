@@ -526,7 +526,7 @@ watch(() => layoutStore.state.shouldRefreshCommentList, (newVal) => {
 @media (max-width: 480px) {
   .article {
     .main-content {
-      padding: 12px 8px 22px;
+      padding: 12px 32px 22px;
     }
   }
 

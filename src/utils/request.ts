@@ -7,6 +7,7 @@ import {useLayoutStore} from "@/stores/layout";
 const service = axios.create({
     baseURL: import.meta.env.VITE_BASE_API,
     timeout: 10000,
+    withCredentials: true,
 })
 
 export interface ApiResponse<T> {

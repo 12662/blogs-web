@@ -199,6 +199,8 @@ getChartInfo()
 
 <style scoped lang="scss">
 .home {
+  min-width: 0;
+
   .header {
     margin-bottom: 20px;
 
@@ -275,6 +277,109 @@ getChartInfo()
 
       .text {
         margin-top: 20px;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .home {
+    width: 100%;
+    overflow-x: hidden;
+
+    .header {
+      margin-bottom: 12px;
+
+      .user-card {
+        .el-row {
+          font-size: 22px;
+          line-height: 1.35;
+        }
+
+        .weather {
+          margin-top: 12px;
+          margin-bottom: 6px;
+          font-size: 14px;
+          line-height: 1.6;
+        }
+      }
+    }
+
+    .content {
+      display: block;
+
+      .el-col {
+        width: 100%;
+        max-width: 100%;
+        flex: none;
+      }
+
+      .entrance-card {
+        margin-bottom: 12px;
+
+        .title {
+          font-size: 20px;
+        }
+
+        .button-group {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+          margin: 16px 0 4px;
+
+          .button-item {
+            width: auto;
+            min-width: 0;
+            gap: 6px;
+            font-size: 14px;
+
+            .el-button {
+              --el-font-size-base: 24px;
+              width: 52px;
+              height: 52px;
+            }
+          }
+        }
+      }
+
+      .chart-card {
+        margin-bottom: 12px;
+
+        .title {
+          font-size: 20px;
+        }
+
+        .time-select {
+          margin-top: 14px;
+          margin-bottom: 18px;
+
+          .el-select {
+            width: 100% !important;
+            margin-left: 0;
+          }
+        }
+
+        .user-activity-chart,
+        :deep(#chart) {
+          width: 100%;
+          max-width: 100%;
+        }
+      }
+
+      .aside {
+        margin-left: 0;
+        height: auto;
+
+        .title {
+          font-size: 20px;
+        }
+
+        .text {
+          margin-top: 12px;
+          font-size: 14px;
+          line-height: 1.7;
+          word-break: break-word;
+        }
       }
     }
   }

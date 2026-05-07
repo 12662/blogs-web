@@ -31,7 +31,10 @@ export default defineConfig({
         proxy: {
             "/api": {
                 target: env.VITE_SERVER_URL,
-                changeOrigin: true
+                changeOrigin: true,
+                cookieDomainRewrite: {
+          '9ztq.cn': 'localhost'
+        }
             },
             "/uploads": {
                 target: env.VITE_SERVER_URL,

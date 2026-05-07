@@ -101,17 +101,17 @@ const socialLinks = computed(() => [
   {
     src: "/image/bilibili.png",
     alt: "",
-    url: websiteStore.state.websiteInfo.bilibili_url
+    url: "https://space.bilibili.com/455954943?spm_id_from=333.1007.0.0"
   },
   {
     src: "/image/gitee.png",
     alt: "",
-    url: websiteStore.state.websiteInfo.gitee_url
+    url: "https://gitee.com/tian--tian"
   },
   {
     src: "/image/github.png",
     alt: "",
-    url: websiteStore.state.websiteInfo.github_url
+    url: "https://github.com/12662"
   },
 ])
 

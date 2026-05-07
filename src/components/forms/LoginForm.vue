@@ -139,10 +139,77 @@ const submitForm = async () => {
     }
   }
 }
+
+@media (max-width: 768px) {
+  .login-form {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+
+    .login-image {
+      max-width: 82px;
+      margin-bottom: 8px;
+    }
+
+    .el-form {
+      width: 100%;
+
+      :deep(.el-form-item) {
+        display: block;
+        margin-bottom: 10px;
+      }
+
+      :deep(.el-form-item__label) {
+        justify-content: flex-start;
+        height: auto;
+        margin-bottom: 4px;
+        line-height: 1.4;
+        font-size: 14px;
+      }
+
+      :deep(.el-form-item__content) {
+        width: 100%;
+                display: flex;
+        justify-content: end;
+      }
+
+      :deep(.el-input__wrapper) {
+        min-height: 36px;
+        box-sizing: border-box;
+      }
+
+      :deep(.el-input__inner) {
+        height: 36px;
+        font-size: 14px;
+      }
+
+      .captcha {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 104px;
+        gap: 8px;
+        width: 100%;
+
+        .el-image {
+          width: 104px;
+          height: 36px;
+          overflow: hidden;
+          border-radius: 4px;
+        }
+      }
+
+      .el-button {
+        min-width: 96px;
+        height: 36px;
+        padding: 0 18px;
+        font-size: 15px;
+      }
+    }
+  }
+}
 </style>
 
 <style lang="scss">
 .login-form .el-form .captcha .el-input__wrapper {
-  height: 40px;
+  height: 36px;
 }
 </style>

@@ -395,8 +395,50 @@ const qqLogin = async () => {
   }
 
   .auth-dialog.el-dialog {
-    width: calc(100vw - 24px) !important;
-    max-width: 640px;
+    width: min(360px, calc(100vw - 32px)) !important;
+    max-width: calc(100vw - 32px);
+    max-height: 82vh;
+    margin: 0 !important;
+    border-radius: 10px;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .el-overlay-dialog:has(.auth-dialog) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 0;
+    box-sizing: border-box;
+  }
+
+  .auth-dialog.el-dialog .el-dialog__header {
+    padding: 14px 18px 6px;
+    margin-right: 0;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .auth-dialog.el-dialog .el-dialog__body {
+    max-height: calc(82vh - 54px);
+    padding: 0px 18px 4px;
+    overflow-y: auto;
+    box-sizing: border-box;
+    font-size: 14px;
+  }
+
+  .auth-dialog.el-dialog .el-dialog__headerbtn {
+    top: 4px;
+    right: 6px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .auth-dialog.el-dialog .el-form-item__label,
+  .auth-dialog.el-dialog .el-input__inner,
+  .auth-dialog.el-dialog .el-button,
+  .auth-dialog.el-dialog .el-text {
+    font-size: 14px;
   }
 }
 </style>
