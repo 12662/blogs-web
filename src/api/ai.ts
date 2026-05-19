@@ -5,6 +5,7 @@ import {useUserStore} from "@/stores/user";
 export interface AIChatMessage {
     role: 'user' | 'assistant';
     content: string;
+    model?: string;
 }
 
 export interface AIChatRequest {
@@ -26,9 +27,11 @@ export interface AIArticleReference {
 export interface AIChatResponse {
     answer: string;
     sources: AIArticleReference[];
+    model: string;
 }
 
 export interface AIChatStreamHandlers {
+    onModel?: (model: string) => void;
     onSources?: (sources: AIArticleReference[]) => void;
     onDelta?: (content: string) => void;
     onDone?: () => void;
@@ -118,7 +121,9 @@ export const aiChatStream = async (data: AIChatRequest, handlers: AIChatStreamHa
         }
 
         const payload = JSON.parse(dataText);
-        if (event === 'sources') {
+        if (event === 'model') {
+            handlers.onModel?.(payload.model || '');
+        } else if (event === 'sources') {
             handlers.onSources?.(payload as AIArticleReference[]);
         } else if (event === 'delta') {
             handlers.onDelta?.(payload.content || '');
@@ -208,6 +213,14 @@ export const deleteAIModel = (data: Pick<AIModelInput, 'name' | 'expire_at'>): P
 export const updateCurrentAIModel = (model: string): Promise<ApiResponse<undefined>> => {
     return service({
         url: '/ai/current-model',
+        method: 'put',
+        data: {model},
+    });
+}
+
+export const updateAdminCurrentAIModel = (model: string): Promise<ApiResponse<undefined>> => {
+    return service({
+        url: '/ai/models/current',
         method: 'put',
         data: {model},
     });

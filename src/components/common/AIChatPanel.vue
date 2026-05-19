@@ -53,17 +53,22 @@
                 :class="{'is-markdown': item.role === 'assistant'}"
                 v-html="renderContent(item, index)"
             />
-            <el-button
-                v-if="canCopyMessage(item, index)"
-                class="ai-chat-panel__copy"
-                text
-                size="small"
-                @click="copyMessage(item.content)"
-            >
-              复制
-            </el-button>
+            <div v-if="showBubbleMeta(item, index)" class="ai-chat-panel__bubble-meta">
+              <span v-if="messageModelLabel(item)" class="ai-chat-panel__model-badge">
+                {{ messageModelLabel(item) }}
+              </span>
+              <el-button
+                  v-if="canCopyMessage(item, index)"
+                  class="ai-chat-panel__copy"
+                  text
+                  size="small"
+                  @click="copyMessage(item.content)"
+              >
+                复制
+              </el-button>
+            </div>
           </div>
-          <div v-if="item.role === 'assistant' && item.references?.length" class="ai-chat-panel__refs">
+          <div v-if="shouldShowReferences(item)" class="ai-chat-panel__refs">
             <span class="ai-chat-panel__refs-title">参考文章</span>
             <router-link
                 v-for="(ref, refIndex) in item.references"
@@ -100,21 +105,30 @@
           placeholder="问问博客里的内容"
           @keydown.enter.exact.prevent="send()"
       />
-      <el-select
+      <div
           v-if="chatModels.length > 0"
-          v-model="selectedModel"
-          class="ai-chat-panel__model-select"
-          filterable
-          :disabled="loading || chatModels.length <= 1"
-          placeholder="模型"
+          class="ai-chat-panel__model-field"
       >
-        <el-option
-            v-for="item in chatModels"
-            :key="item.name"
-            :label="item.name"
-            :value="item.name"
-        />
-      </el-select>
+        <span>当前模型</span>
+        <el-select
+            v-model="selectedModel"
+            class="ai-chat-panel__model-select"
+            filterable
+            :loading="modelSyncing"
+            :disabled="loading || modelSyncing || chatModels.length <= 1"
+            :teleported="true"
+            popper-class="ai-chat-model-popper"
+            placeholder="模型"
+            @change="handleModelChange"
+        >
+          <el-option
+              v-for="item in chatModels"
+              :key="item.name"
+              :label="item.name"
+              :value="item.name"
+          />
+        </el-select>
+      </div>
       <el-button type="primary" :loading="loading" :disabled="!input.trim()" @click="send()">
         <el-icon>
           <Promotion/>
@@ -134,7 +148,8 @@ import {
   type AIChatMessage,
   type AIChatModel,
   getAIChatModels,
-  getAIQuickReplies
+  getAIQuickReplies,
+  updateCurrentAIModel
 } from '@/api/ai';
 
 interface ChatMessage extends AIChatMessage {
@@ -203,8 +218,11 @@ const loadMessages = (): ChatMessage[] => {
 
 const input = ref('');
 const loading = ref(false);
+const modelSyncing = ref(false);
 const chatModels = ref<AIChatModel[]>([]);
 const selectedModel = ref('');
+const syncedCurrentModel = ref('');
+const lastSelectedModel = ref('');
 const showScrollBottom = ref(false);
 const shouldAutoScroll = ref(true);
 const isUserReading = ref(false);
@@ -224,7 +242,7 @@ let autoScrollQueued = false;
 let touchStartY = 0;
 let manualScrollPaused = false;
 let lastMessageScrollTop = 0;
-const modelStorageKey = `${props.historyKey}-model`;
+const CURRENT_MODEL_EVENT = 'ai-current-model-updated';
 
 interface TarotCard {
   number: number;
@@ -264,33 +282,66 @@ const loadChatModels = async () => {
       return;
     }
     chatModels.value = Array.isArray(res.data.models) ? res.data.models : [];
-    const savedModel = localStorage.getItem(modelStorageKey) || '';
     const currentModel = res.data.current_model || chatModels.value[0]?.name || '';
-    const fallbackModel = chatModels.value.some(item => item.name === currentModel)
+    syncedCurrentModel.value = currentModel;
+    selectedModel.value = chatModels.value.some(item => item.name === currentModel)
         ? currentModel
         : chatModels.value[0]?.name || '';
-    selectedModel.value = chatModels.value.some(item => item.name === savedModel)
-        ? savedModel
-        : fallbackModel;
+    lastSelectedModel.value = selectedModel.value;
   } catch {
     chatModels.value = [];
     selectedModel.value = '';
+    syncedCurrentModel.value = '';
+    lastSelectedModel.value = '';
   }
 };
 
 loadChatModels();
 
-watch(selectedModel, value => {
-  if (value) {
-    localStorage.setItem(modelStorageKey, value);
+const handleModelChange = async (name: string) => {
+  if (!name) {
+    return;
   }
-});
+  if (name === syncedCurrentModel.value) {
+    lastSelectedModel.value = name;
+    return;
+  }
+  const previous = lastSelectedModel.value;
+  modelSyncing.value = true;
+  try {
+    const res = await updateCurrentAIModel(name);
+    if (res.code === 0) {
+      syncedCurrentModel.value = name;
+      lastSelectedModel.value = name;
+      window.dispatchEvent(new CustomEvent(CURRENT_MODEL_EVENT, {
+        detail: {model: name, source: 'chat-panel'},
+      }));
+      ElMessage.success('当前模型已更新');
+      return;
+    }
+    selectedModel.value = previous;
+  } catch {
+    selectedModel.value = previous;
+  } finally {
+    modelSyncing.value = false;
+  }
+};
+
+const handleExternalCurrentModelUpdate = (event: Event) => {
+  const detail = (event as CustomEvent<{ model?: string; source?: string }>).detail;
+  if (detail?.source === 'chat-panel') {
+    return;
+  }
+  void loadChatModels();
+};
 
 onMounted(() => {
+  window.addEventListener(CURRENT_MODEL_EVENT, handleExternalCurrentModelUpdate);
   handleMessageScroll();
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener(CURRENT_MODEL_EVENT, handleExternalCurrentModelUpdate);
   if (scrollFrame) {
     window.cancelAnimationFrame(scrollFrame);
   }
@@ -315,14 +366,19 @@ const send = async (preset?: string) => {
 
   input.value = '';
   messages.value.push({role: 'user', content: message});
-  messages.value.push({role: 'assistant', content: '', references: []});
+  messages.value.push({
+    role: 'assistant',
+    content: '',
+    references: [],
+    model: selectedModel.value || syncedCurrentModel.value || '',
+  });
   const assistantIndex = messages.value.length - 1;
   const typewriter = createTypewriter(assistantIndex);
   loading.value = true;
   await scrollToBottom();
 
   try {
-    await aiChatStream(
+    await aiChatStream( 
         {
           message,
           language: detectLanguage(message),
@@ -330,6 +386,9 @@ const send = async (preset?: string) => {
           history,
         },
         {
+          onModel: model => {
+            messages.value[assistantIndex].model = model;
+          },
           onSources: sources => {
             messages.value[assistantIndex].references = sources;
             scheduleAutoScroll();
@@ -342,6 +401,9 @@ const send = async (preset?: string) => {
     await typewriter.finish();
     if (!messages.value[assistantIndex].content.trim()) {
       messages.value[assistantIndex].content = '抱歉，我暂时没有生成有效回答。';
+    }
+    if (answerHasNoBlogContent(messages.value[assistantIndex].content)) {
+      messages.value[assistantIndex].references = [];
     }
   } catch (error) {
     console.error(error);
@@ -589,6 +651,36 @@ const isWelcomeMessage = (item: ChatMessage, index: number) => {
 
 const canCopyMessage = (item: ChatMessage, index: number) => {
   return Boolean(item.content.trim()) && !isWelcomeMessage(item, index);
+};
+
+const messageModelLabel = (item: ChatMessage) => {
+  if (item.role !== 'assistant' || !item.model) {
+    return '';
+  }
+  return item.model;
+};
+
+const showBubbleMeta = (item: ChatMessage, index: number) => {
+  return Boolean(messageModelLabel(item)) || canCopyMessage(item, index);
+};
+
+const answerHasNoBlogContent = (content: string) => {
+  const value = content.toLowerCase();
+  return [
+    '在天奇的博客中暂时没有找到相关内容',
+    '博客中暂时没有找到相关内容',
+    '没有在博客文章中找到足够相关的内容',
+    'could not find relevant information',
+    "couldn't find relevant information",
+  ].some(phrase => value.includes(phrase.toLowerCase()));
+};
+
+const shouldShowReferences = (item: ChatMessage) => {
+  const content = item.content?.trim() || '';
+  return item.role === 'assistant'
+      && Boolean(item.references?.length)
+      && Boolean(content)
+      && !answerHasNoBlogContent(content);
 };
 
 const renderContent = (item: ChatMessage, index: number) => {
@@ -1002,10 +1094,10 @@ const stopScrollChain = (event: WheelEvent | TouchEvent, deltaY: number) => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #d7dce3;
+  border: 2px solid #409eff;
   border-radius: 50%;
-  color: #606266;
-  background: #ffffff;
+  color: #409eff;
+  background: #f5f7f9;
   box-shadow: 0 8px 18px rgba(31, 35, 41, 0.12);
   cursor: pointer;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
@@ -1013,7 +1105,7 @@ const stopScrollChain = (event: WheelEvent | TouchEvent, deltaY: number) => {
 
   span {
     transform: translateY(-0.5px);
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 900;
     line-height: 1;
   }
@@ -1072,11 +1164,31 @@ const stopScrollChain = (event: WheelEvent | TouchEvent, deltaY: number) => {
       background: #ffffff;
       border: 1px solid #ebeef5;
     }
-
-    .ai-chat-panel__copy {
-      align-self: flex-end;
-    }
   }
+}
+
+.ai-chat-panel__bubble-meta {
+  width: 100%;
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.ai-chat-panel__model-badge {
+  max-width: 220px;
+  padding: 2px 7px;
+  border: 1px solid #d9ecff;
+  border-radius: 999px;
+  color: #79a4d7;
+  background: rgba(236, 245, 255, 0.7);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ai-chat-panel__copy {
@@ -1218,7 +1330,7 @@ const stopScrollChain = (event: WheelEvent | TouchEvent, deltaY: number) => {
   background: #ffffff;
 
   &.has-model-select {
-    grid-template-columns: minmax(0, 1fr) 168px 52px;
+    grid-template-columns: minmax(0, 1fr) 178px 52px;
   }
 
   .el-button {
@@ -1226,17 +1338,51 @@ const stopScrollChain = (event: WheelEvent | TouchEvent, deltaY: number) => {
   }
 }
 
-.ai-chat-panel__model-select {
+.ai-chat-panel__model-field {
   align-self: center;
+  height: 58px;
+  display: grid;
+  grid-template-rows: 17px 1fr;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 10px 7px;
+  border: 1px solid #dcdfe6;
+  border-radius: 8px;
+  background: #fbfdff;
+  box-sizing: border-box;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+
+  > span {
+    color: #909399;
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  &:hover {
+    border-color: #a8d3ff;
+    background: #ffffff;
+    box-shadow: 0 5px 14px rgba(64, 158, 255, 0.08);
+  }
+}
+
+.ai-chat-panel__model-select {
+  width: 100%;
 
   :deep(.el-select__wrapper) {
-    min-height: 38px;
-    border-radius: 8px;
-    box-shadow: 0 0 0 1px #dcdfe6 inset;
+    min-height: 24px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   :deep(.el-select__selected-item) {
     color: #303133;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  :deep(.el-select__placeholder) {
     font-size: 13px;
   }
 }
@@ -1282,12 +1428,25 @@ const stopScrollChain = (event: WheelEvent | TouchEvent, deltaY: number) => {
     }
 
     &.has-model-select {
-      grid-template-columns: minmax(0, 1fr) minmax(112px, 132px) 46px;
+      grid-template-columns: minmax(0, 1fr) minmax(122px, 140px) 46px;
     }
   }
 
+  .ai-chat-panel__model-field,
   .ai-chat-panel__model-select {
     width: 100%;
+  }
+}
+</style>
+
+<style lang="scss">
+.ai-chat-model-popper {
+  z-index: 2147483640 !important;
+
+  .el-select-dropdown__item {
+    height: 32px;
+    line-height: 32px;
+    font-size: 13px;
   }
 }
 </style>
