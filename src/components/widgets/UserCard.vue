@@ -5,7 +5,6 @@
       <el-row>{{ userCardInfo.username }}</el-row>
       <el-row>{{ userCardInfo.address }}</el-row>
     </div>
-    <el-row class="uuid">uuid：{{ userCardInfo.uuid }}</el-row>
     <div class="container">
       <el-row>签名：{{ userCardInfo.signature }}</el-row>
     </div>
@@ -71,10 +70,6 @@ const sendDataToParent = (userCardInfo:UserCardResponse) => {
       justify-content: center;
       margin: 5px;
     }
-  }
-
-  .uuid {
-    margin: 10px 20px;
   }
 
   .container {

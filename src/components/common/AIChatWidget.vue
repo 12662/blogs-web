@@ -1,269 +1,245 @@
 <template>
-  <div class="ai-chat-widget">
-    <el-button
-        v-if="!visible"
-        class="ai-chat-widget__trigger"
-        type="primary"
-        circle
-        @click="visible = true"
-    >
-      <el-icon>
-        <ChatDotRound/>
-      </el-icon>
-    </el-button>
-
-    <section v-else class="ai-chat-widget__panel">
-      <header class="ai-chat-widget__header">
-        <div>
-          <strong>AI 助手</strong>
-          <span>基于赵天奇博客文章回答</span>
-        </div>
-        <el-button text circle @click="visible = false">
-          <el-icon>
-            <Close/>
-          </el-icon>
-        </el-button>
-      </header>
-
-      <main ref="messageBoxRef" class="ai-chat-widget__messages">
-        <div
-            v-for="(item, index) in messages"
-            :key="index"
-            class="ai-chat-widget__message"
-            :class="`is-${item.role}`"
+  <div class="ai-chat-widget" :style="widgetStyle">
+    <Transition name="ai-chat-widget-pop" mode="out-in" @after-leave="handleAfterLeave">
+      <div
+          v-if="!visible"
+          key="trigger"
+          class="ai-chat-widget__trigger-wrap"
+          @pointerdown="startDrag"
+      >
+        <el-button
+            class="ai-chat-widget__trigger"
+            type="primary"
+            @click="openWidget"
         >
-          <p>{{ item.content }}</p>
-          <div v-if="item.role === 'assistant' && item.references?.length" class="ai-chat-widget__refs">
-            <router-link
-                v-for="ref in item.references"
-                :key="ref.id"
-                :to="ref.url"
-                class="ai-chat-widget__ref"
-            >
-              {{ ref.title }}
-            </router-link>
-          </div>
-        </div>
-        <div v-if="loading" class="ai-chat-widget__message is-assistant">
-          <p>正在检索博客文章...</p>
-        </div>
-      </main>
-
-      <footer class="ai-chat-widget__footer">
-        <el-input
-            v-model="input"
-            :rows="2"
-            type="textarea"
-            resize="none"
-            maxlength="2000"
-            show-word-limit
-            placeholder="问问博客里的内容"
-            @keydown.enter.exact.prevent="send"
-        />
-        <el-button type="primary" :loading="loading" :disabled="!input.trim()" @click="send">
-          <el-icon>
-            <Promotion/>
+          <span style="font-size: 14px;" >Ask AI</span>
+          <el-icon style="font-size: 16px; margin-left: 6px;" >
+            <ChatDotRound/>
           </el-icon>
         </el-button>
-      </footer>
-    </section>
+      </div>
+
+      <AIChatPanel
+          v-else
+          key="panel"
+          show-close
+          @close="closeWidget"
+          @drag-start="startDrag"
+      />
+    </Transition>
   </div>
 </template>
 
 <script setup lang="ts">
-import {nextTick, ref} from 'vue';
-import {aiChat, type AIArticleReference, type AIChatMessage} from '@/api/ai';
+import {computed, ref, watch} from 'vue';
+import {ChatDotRound} from '@element-plus/icons-vue';
+import AIChatPanel from '@/components/common/AIChatPanel.vue';
 
-interface ChatMessage extends AIChatMessage {
-  references?: AIArticleReference[];
-}
+const POSITION_KEY = 'ai-chat-widget-position';
+const DEFAULT_BOTTOM = 250;
+const TRIGGER_HEIGHT = 40;
+const PANEL_MAX_HEIGHT = 760;
+const TRIGGER_EDGE = 12;
+const PANEL_EDGE = 4;
+
+const loadPosition = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(POSITION_KEY) || '');
+    if (typeof saved?.bottom === 'number') {
+      return {bottom: saved.bottom};
+    }
+  } catch {
+    // ignore invalid localStorage data
+  }
+  return {bottom: DEFAULT_BOTTOM};
+};
 
 const visible = ref(false);
-const input = ref('');
-const loading = ref(false);
-const messageBoxRef = ref<HTMLElement>();
-const messages = ref<ChatMessage[]>([
-  {
-    role: 'assistant',
-    content: '你好，我可以根据赵天奇博客文章内容回答问题。',
-  },
-]);
+const panelLeaving = ref(false);
+const triggerLeaving = ref(false);
+const dragMoved = ref(false);
+const position = ref(loadPosition());
+const keepPanelAnchor = computed(() => (visible.value && !triggerLeaving.value) || panelLeaving.value);
 
-const send = async () => {
-  const message = input.value.trim();
-  if (!message || loading.value) {
+const widgetStyle = computed(() => ({
+  right: keepPanelAnchor.value ? '2px' : '0px',
+  bottom: `${keepPanelAnchor.value ? getPanelBottom(position.value.bottom) : getTriggerBottom(position.value.bottom)}px`,
+}));
+
+watch(
+    position,
+    value => {
+      localStorage.setItem(POSITION_KEY, JSON.stringify(value));
+    },
+    {deep: true},
+);
+
+const openWidget = () => {
+  if (dragMoved.value) {
+    dragMoved.value = false;
     return;
   }
-  input.value = '';
-  messages.value.push({role: 'user', content: message});
-  loading.value = true;
-  await scrollToBottom();
+  panelLeaving.value = false;
+  triggerLeaving.value = true;
+  visible.value = true;
+};
 
-  try {
-    const history = messages.value
-        .filter(item => item.content !== message)
-        .slice(-6)
-        .map(item => ({role: item.role, content: item.content}));
-    const res = await aiChat({
-      message,
-      language: detectLanguage(message),
-      history,
-    });
-    if (res.code === 0) {
-      messages.value.push({
-        role: 'assistant',
-        content: res.data.answer,
-        references: res.data.references,
-      });
+const closeWidget = () => {
+  panelLeaving.value = true;
+  visible.value = false;
+};
+
+const handleAfterLeave = (element: Element) => {
+  const classList = (element as HTMLElement).classList;
+  if (classList.contains('ai-chat-widget__trigger-wrap')) {
+    triggerLeaving.value = false;
+    return;
+  }
+  panelLeaving.value = false;
+};
+
+const startDrag = (event: PointerEvent) => {
+  const target = event.target as HTMLElement;
+  if (target.closest('button') && visible.value) {
+    return;
+  }
+  if (visible.value) {
+    event.preventDefault();
+  }
+  const startY = event.clientY;
+  const startBottom = position.value.bottom;
+  dragMoved.value = false;
+
+  const handleMove = (moveEvent: PointerEvent) => {
+    const dy = moveEvent.clientY - startY;
+    if (Math.abs(dy) > 3) {
+      dragMoved.value = true;
     }
-  } finally {
-    loading.value = false;
-    await scrollToBottom();
-  }
+    position.value = clampTriggerPosition({
+      bottom: startBottom - dy,
+    });
+  };
+
+  const handleUp = () => {
+    window.removeEventListener('pointermove', handleMove);
+    window.removeEventListener('pointerup', handleUp);
+  };
+
+  window.addEventListener('pointermove', handleMove);
+  window.addEventListener('pointerup', handleUp);
 };
 
-const detectLanguage = (text: string): 'zh' | 'en' => {
-  return /[\u4e00-\u9fa5]/.test(text) ? 'zh' : 'en';
+const getPanelBottom = (bottom: number) => {
+  const panelHeight = Math.min(PANEL_MAX_HEIGHT, window.innerHeight - PANEL_EDGE * 2);
+  return clampBottom(bottom, panelHeight, PANEL_EDGE);
 };
 
-const scrollToBottom = async () => {
-  await nextTick();
-  if (messageBoxRef.value) {
-    messageBoxRef.value.scrollTop = messageBoxRef.value.scrollHeight;
-  }
+const getTriggerBottom = (bottom: number) => {
+  return clampBottom(bottom, TRIGGER_HEIGHT, TRIGGER_EDGE);
+};
+
+const clampTriggerPosition = (next: { bottom: number }) => {
+  return {
+    bottom: getTriggerBottom(next.bottom),
+  };
+};
+
+const clampBottom = (bottom: number, widgetHeight: number, edge: number) => {
+  const maxBottom = Math.max(edge, window.innerHeight - widgetHeight - edge);
+  return Math.min(Math.max(edge, bottom), maxBottom);
 };
 </script>
 
 <style scoped lang="scss">
 .ai-chat-widget {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 2000;
+  z-index: 2147483640;
+}
+
+.ai-chat-widget__trigger-wrap {
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
 }
 
 .ai-chat-widget__trigger {
-  width: 52px;
-  height: 52px;
-  box-shadow: 0 10px 28px rgba(32, 86, 184, 0.25);
-}
-
-.ai-chat-widget__panel {
-  width: min(380px, calc(100vw - 32px));
-  height: min(560px, calc(100vh - 48px));
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid #dcdfe6;
-  border-radius: 8px;
-  background: #ffffff;
-  box-shadow: 0 18px 48px rgba(31, 35, 41, 0.16);
-}
-
-.ai-chat-widget__header {
-  display: flex;
+  min-width: 78px;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  border: 1px solid rgba(64, 158, 255, 0.36);
+  border-right: none;
+  border-radius: 999px 0 0 999px;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px;
-  border-bottom: 1px solid #ebeef5;
+  justify-content: center;
+  gap: 6px;
+  color: #337ecc;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 24px rgba(31, 35, 41, 0.13);
+  cursor: inherit;
+  backdrop-filter: blur(8px);
 
-  div {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  strong {
-    font-size: 15px;
-    color: #1f2329;
+  :deep(.el-icon) {
+    color: #409eff;
+    font-size: 18px;
   }
 
   span {
+    color: #2b5f9e;
     font-size: 12px;
-    color: #909399;
-  }
-}
-
-.ai-chat-widget__messages {
-  flex: 1;
-  overflow-y: auto;
-  padding: 16px;
-  background: #f7f8fa;
-}
-
-.ai-chat-widget__message {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin-bottom: 12px;
-
-  p {
-    max-width: 84%;
-    margin: 0;
-    padding: 9px 11px;
-    border-radius: 8px;
-    line-height: 1.6;
-    font-size: 14px;
-    white-space: pre-wrap;
-    word-break: break-word;
+    font-weight: 700;
+    line-height: 40px;
+    letter-spacing: 0;
+    text-align: center;
+    white-space: nowrap;
   }
 
-  &.is-user {
-    align-items: flex-end;
-
-    p {
-      color: #ffffff;
-      background: #409eff;
-    }
-  }
-
-  &.is-assistant p {
-    color: #303133;
+  &:hover,
+  &:focus {
+    color: #1f2329;
+    border-color: #8cc5ff;
     background: #ffffff;
-    border: 1px solid #ebeef5;
   }
 }
 
-.ai-chat-widget__refs {
-  max-width: 84%;
-  margin-top: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.ai-chat-widget-pop-enter-active,
+.ai-chat-widget-pop-leave-active {
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: right bottom;
 }
 
-.ai-chat-widget__ref {
-  padding: 6px 8px;
-  border-radius: 6px;
-  color: #337ecc;
-  background: #ecf5ff;
-  font-size: 12px;
-  line-height: 1.4;
-  text-decoration: none;
-  word-break: break-word;
-
-  &:hover {
-    color: #409eff;
-  }
+.ai-chat-widget-pop-enter-from,
+.ai-chat-widget-pop-leave-to {
+  opacity: 0;
+  transform: translate(24px, 24px) scale(0.9);
 }
 
-.ai-chat-widget__footer {
-  display: grid;
-  grid-template-columns: 1fr 42px;
-  gap: 10px;
-  padding: 12px;
-  border-top: 1px solid #ebeef5;
-  background: #ffffff;
-
-  .el-button {
-    height: 54px;
-  }
+.ai-chat-widget-pop-enter-to,
+.ai-chat-widget-pop-leave-from {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
 }
 
-@media (max-width: 640px) {
-  .ai-chat-widget {
-    right: 16px;
-    bottom: 16px;
-  }
+.ai-chat-widget__trigger-wrap.ai-chat-widget-pop-enter-active,
+.ai-chat-widget__trigger-wrap.ai-chat-widget-pop-leave-active {
+  transition: opacity 0.16s ease, transform 0.18s ease;
+  transform-origin: right center;
+}
+
+.ai-chat-widget__trigger-wrap.ai-chat-widget-pop-enter-from,
+.ai-chat-widget__trigger-wrap.ai-chat-widget-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.ai-chat-widget__trigger-wrap.ai-chat-widget-pop-enter-to,
+.ai-chat-widget__trigger-wrap.ai-chat-widget-pop-leave-from {
+  opacity: 1;
+  transform: scale(1);
 }
 </style>

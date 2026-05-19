@@ -5,13 +5,11 @@
       <el-footer>
         <web-footer/>
       </el-footer>
-      <AIChatWidget/>
     </el-container>
   </div>
 </template>
 
 <script setup lang="ts">
-import AIChatWidget from "@/components/common/AIChatWidget.vue";
 import WebFooter from "@/components/layout/WebFooter.vue";
 </script>
 

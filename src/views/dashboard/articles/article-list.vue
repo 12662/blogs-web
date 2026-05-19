@@ -58,38 +58,69 @@
           <el-image :src="scope.row._source.cover" alt=""/>
         </template>
       </el-table-column>
-      <el-table-column prop="_source.title" label="标题" width="120"/>
+      <el-table-column prop="_source.title" label="标题" min-width="180"/>
       <el-table-column prop="_source.category" label="类别" width="80"/>
       <el-table-column label="标签" width="120">
         <template #default="scope:{ row: Hit<Article>, column: any, $index: number }">
           <el-tag v-for="tag in scope.row._source.tags">{{ tag }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="简介">
+      <el-table-column label="简介" min-width="190">
         <template #default="scope:{ row: Hit<Article>, column: any, $index: number }">
           <el-text line-clamp="5">{{ scope.row._source.abstract }}</el-text>
         </template>
       </el-table-column>
       <el-table-column prop="_source.created_at" label="发布时间" width="102"/>
-      <el-table-column label="文章id" width="220">
+      <el-table-column label="RAG 状态" width="145">
         <template #default="scope:{ row: Hit<Article>, column: any, $index: number }">
-          <el-link :href="'/article/'+scope.row._id">{{ scope.row._id }}</el-link>
+          <el-tag :type="ragStatusType(scope.row._source.rag_sync_status)">
+            {{ ragStatusText(scope.row._source.rag_sync_status, scope.row._source.rag_chunk_count) }}
+          </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="160">
+      <el-table-column label="文章id" width="150">
+        <template #default="scope:{ row: Hit<Article>, column: any, $index: number }">
+          <el-tooltip :content="scope.row._id" placement="top">
+            <el-link :href="'/article/'+scope.row._id" class="article-id-link">
+              {{ compactArticleID(scope.row._id) }}
+            </el-link>
+          </el-tooltip>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" width="220">
         <template #default="scope:{ row: any, column: any, $index: number }">
-          <el-button
-              type="warning"
-              @click="layoutStore.state.articleUpdateVisible=true;articleInfo=scope.row"
-          >
-            更新
-          </el-button>
-          <el-button
-              type="danger"
-              @click="articleDeleteVisible=true;articleInfo=scope.row"
-          >
-            删除
-          </el-button>
+          <div class="article-actions">
+            <el-button
+                size="small"
+                type="warning"
+                @click="layoutStore.state.articleUpdateVisible=true;articleInfo=scope.row"
+            >
+              更新
+            </el-button>
+            <el-button
+                size="small"
+                type="danger"
+                @click="articleDeleteVisible=true;articleInfo=scope.row"
+            >
+              删除
+            </el-button>
+            <el-button
+                v-if="userStore.isAdmin"
+                size="small"
+                type="primary"
+                @click="handleRAGRetry(scope.row._id)"
+            >
+              向量同步
+            </el-button>
+            <el-button
+                v-if="userStore.isAdmin"
+                size="small"
+                type="info"
+                @click="handleRAGClear(scope.row._id)"
+            >
+              清除向量
+            </el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -145,7 +176,9 @@ import {
   type Article,
   articleDelete, type ArticleDeleteRequest,
   articleList,
-  type ArticleListRequest
+  type ArticleListRequest,
+  articleSyncClear,
+  articleSyncRetry
 } from "@/api/article";
 import {useLayoutStore} from "@/stores/layout";
 import {ElMessage} from "element-plus";
@@ -153,6 +186,7 @@ import {useRoute, useRouter} from "vue-router";
 import ArticleUpdateForm from "@/components/forms/ArticleUpdateForm.vue";
 import type {Hit} from "@/api/common";
 import {type Tag, useTagStore} from "@/stores/tag";
+import {useUserStore} from "@/stores/user";
 
 
 const multipleArticleTableRef = ref()
@@ -162,6 +196,44 @@ const page_size = ref(10)
 const total = ref(0)
 
 const tagStore = useTagStore()
+const userStore = useUserStore()
+
+const ragStatusText = (status?: Article["rag_sync_status"], chunkCount = 0) => {
+  switch (status) {
+    case "pending":
+      return "同步中"
+    case "success":
+      return `已同步（${chunkCount}片）`
+    case "failed":
+      return "失败"
+    case "untracked":
+      return "未追踪"
+    default:
+      return "未知"
+  }
+}
+
+const ragStatusType = (status?: Article["rag_sync_status"]) => {
+  switch (status) {
+    case "pending":
+      return "warning"
+    case "success":
+      return "success"
+    case "failed":
+      return "danger"
+    case "untracked":
+      return "info"
+    default:
+      return ""
+  }
+}
+
+const compactArticleID = (id: string) => {
+  if (!id || id.length <= 14) {
+    return id
+  }
+  return `${id.slice(0, 6)}...${id.slice(-5)}`
+}
 
 const handleToPublishArticle = () => {
   const newTag: Tag = {
@@ -297,6 +369,22 @@ const handleDelete = async (id: string) => {
   layoutStore.state.shouldRefreshArticleTable = true
 }
 
+const handleRAGRetry = async (id: string) => {
+  const res = await articleSyncRetry(id)
+  if (res.code === 0) {
+    ElMessage.success(res.msg)
+    await getArticleTableData()
+  }
+}
+
+const handleRAGClear = async (id: string) => {
+  const res = await articleSyncClear(id)
+  if (res.code === 0) {
+    ElMessage.success(res.msg)
+    await getArticleTableData()
+  }
+}
+
 watch(() => layoutStore.state.shouldRefreshArticleTable, (newVal) => {
   if (newVal) {
     getArticleTableData()
@@ -352,6 +440,22 @@ const handleCurrentChange = (val: number) => {
 
     .el-image {
       height: 48px;
+    }
+  }
+
+  .article-id-link {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .article-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    :deep(.el-button) {
+      margin-left: 0;
+      padding: 6px 10px;
     }
   }
 

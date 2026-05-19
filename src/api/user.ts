@@ -126,10 +126,11 @@ export const userChangeInfo = (data: UserChangeInfoRequest): Promise<ApiResponse
     })
 }
 
-export const userWeather = (): Promise<ApiResponse<string>> => {
+export const userWeather = (city?: string): Promise<ApiResponse<string>> => {
     return service({
         url: '/user/weather',
         method: 'get',
+        params: city ? {city} : undefined,
     })
 }
 

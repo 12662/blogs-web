@@ -62,8 +62,8 @@ const menuList: MenuItem[] = [
     name: "/news",
   },
   {
-    title: "友链",
-    name: "/friend-link",
+    title: "AI",
+    name: "/ai",
   },
   {
     title: "关于",

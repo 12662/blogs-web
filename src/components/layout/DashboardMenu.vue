@@ -161,6 +161,11 @@ const menuList: MenuItem[] = [
         icon: "memo"
       },
       {
+        title: "AI 列表",
+        name: "ai-list",
+        icon: "Cpu"
+      },
+      {
         title: "应用配置",
         name: "app-config",
         icon: "setting"

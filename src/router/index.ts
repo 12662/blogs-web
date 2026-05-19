@@ -33,6 +33,14 @@ const routes = [
                 }
             },
             {
+                path: "ai",
+                name: "ai",
+                component: () => import('@/views/web/ai/index.vue'),
+                meta: {
+                    title: "AI"
+                }
+            },
+            {
                 path: "friend-link",
                 name: "friend-link",
                 component: () => import('@/views/web/friend-link/index.vue'),
@@ -230,6 +238,14 @@ const routes = [
                         }
                     },
                     {
+                        path: "ai-list",
+                        name: "ai-list",
+                        component: () => import('@/views/dashboard/system/ai-list.vue'),
+                        meta: {
+                            title: "AI 列表"
+                        }
+                    },
+                    {
                         path: "app-config",
                         name: "app-config",
                         redirect: "/dashboard/system/app-config/site-config",
@@ -292,6 +308,14 @@ const routes = [
                                 component: () => import('@/views/dashboard/system/config/gaode-config.vue'),
                                 meta: {
                                     title: "高德配置"
+                                }
+                            },
+                            {
+                                path: "ai-config",
+                                name: "ai-config",
+                                component: () => import('@/views/dashboard/system/config/ai-config.vue'),
+                                meta: {
+                                    title: "AI 配置"
                                 }
                             }
                         ]

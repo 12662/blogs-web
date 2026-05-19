@@ -172,3 +172,47 @@ export const updateGaode = (data: Gaode): Promise<ApiResponse<undefined>> => {
         data: data,
     })
 }
+
+export interface AIConfig {
+    enable: boolean;
+    qwen_api_key: string;
+    qwen_base_url: string;
+    qwen_model: string;
+    qwen_embedding_model: string;
+    embedding_dimensions: number;
+    rag_index: string;
+    article_base_url: string;
+    temperature: number;
+    max_tokens: number;
+    top_k: number;
+    request_timeout: number;
+    embedding_batch_size: number;
+    embedding_concurrency: number;
+    rag_maintenance_enable: boolean;
+    rag_maintenance_spec: string;
+    rag_maintenance_batch_size: number;
+    intro_reply: string;
+    tech_stack_reply: string;
+    chat_models: AIModel[];
+}
+
+export interface AIModel {
+    name: string;
+    expire_at: string;
+    show_in_chat: boolean;
+}
+
+export const getAIConfig = (): Promise<ApiResponse<AIConfig>> => {
+    return service({
+        url: '/config/ai',
+        method: 'get',
+    })
+}
+
+export const updateAIConfig = (data: AIConfig): Promise<ApiResponse<undefined>> => {
+    return service({
+        url: '/config/ai',
+        method: 'put',
+        data: data,
+    })
+}

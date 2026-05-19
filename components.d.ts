@@ -10,7 +10,9 @@ declare module 'vue' {
     Advertisement: typeof import('./src/components/pages/Advertisement.vue')['default']
     AdvertisementCreateForm: typeof import('./src/components/forms/AdvertisementCreateForm.vue')['default']
     AdvertisementUpdateForm: typeof import('./src/components/forms/AdvertisementUpdateForm.vue')['default']
+    AIChatPanel: typeof import('./src/components/common/AIChatPanel.vue')['default']
     AIChatWidget: typeof import('./src/components/common/AIChatWidget.vue')['default']
+    AIModelForm: typeof import('./src/components/forms/AIModelForm.vue')['default']
     ArticleCreateForm: typeof import('./src/components/forms/ArticleCreateForm.vue')['default']
     ArticleList: typeof import('./src/components/pages/ArticleList.vue')['default']
     ArticleUpdateForm: typeof import('./src/components/forms/ArticleUpdateForm.vue')['default']
@@ -66,6 +68,7 @@ declare module 'vue' {
     ElTabs: typeof import('element-plus/es')['ElTabs']
     ElTag: typeof import('element-plus/es')['ElTag']
     ElText: typeof import('element-plus/es')['ElText']
+    ElTooltip: typeof import('element-plus/es')['ElTooltip']
     ElUpload: typeof import('element-plus/es')['ElUpload']
     Feedback: typeof import('./src/components/pages/Feedback.vue')['default']
     FeedbackReplyForm: typeof import('./src/components/forms/FeedbackReplyForm.vue')['default']
@@ -86,5 +89,8 @@ declare module 'vue' {
     UserCardPopover: typeof import('./src/components/common/UserCardPopover.vue')['default']
     WebFooter: typeof import('./src/components/layout/WebFooter.vue')['default']
     WebNavbar: typeof import('./src/components/layout/WebNavbar.vue')['default']
+  }
+  export interface ComponentCustomProperties {
+    vLoading: typeof import('element-plus/es')['ElLoadingDirective']
   }
 }

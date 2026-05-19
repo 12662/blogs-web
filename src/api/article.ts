@@ -17,6 +17,12 @@ export interface Article {
     views: number;
     comments: number;
     likes: number;
+
+    rag_sync_status?: 'pending' | 'success' | 'failed' | 'untracked';
+    rag_sync_error?: string;
+    rag_chunk_count?: number;
+    rag_content_hash?: string;
+    rag_synced_at?: string;
 }
 
 export interface ArticleLikeRequest {
@@ -105,6 +111,23 @@ export const articleList = (data: ArticleListRequest): Promise<ApiResponse<PageR
         url: '/article/list',
         method: 'get',
         params: data,
+    });
+}
+
+// 管理员手动重试 RAG 同步。
+// 前端页面渲染按钮时要配合用户角色判断，只允许管理员看到和调用。
+export const articleSyncRetry = (id: string): Promise<ApiResponse<undefined>> => {
+    return service({
+        url: `/admin/articles/sync/${id}`,
+        method: 'post',
+    });
+}
+
+// 管理员手动清除某篇文章的 RAG 向量切片，不会删除原文章。
+export const articleSyncClear = (id: string): Promise<ApiResponse<undefined>> => {
+    return service({
+        url: `/admin/articles/sync/${id}`,
+        method: 'delete',
     });
 }
 
