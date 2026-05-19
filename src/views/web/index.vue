@@ -2,7 +2,7 @@
   <div class="web">
     <el-container>
       <router-view/>
-      <el-footer>
+      <el-footer v-if="!route.meta.hideFooter">
         <web-footer/>
       </el-footer>
     </el-container>
@@ -11,6 +11,9 @@
 
 <script setup lang="ts">
 import WebFooter from "@/components/layout/WebFooter.vue";
+import {useRoute} from "vue-router";
+
+const route = useRoute();
 </script>
 
 <style scoped lang="scss">

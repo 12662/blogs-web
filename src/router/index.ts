@@ -37,7 +37,8 @@ const routes = [
                 name: "ai",
                 component: () => import('@/views/web/ai/index.vue'),
                 meta: {
-                    title: "AI"
+                    title: "AI",
+                    hideFooter: true
                 }
             },
             {

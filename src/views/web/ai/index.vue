@@ -24,11 +24,12 @@ import AIChatPanel from '@/components/common/AIChatPanel.vue';
 
 .ai-page__main {
   min-height: calc(100dvh - 30px);
-  padding: 64px 24px 10px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  box-sizing: border-box;
+    padding: 78px 24px 0px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    box-sizing: border-box;
+    width: 98vw;
 }
 
 @media (max-width: 640px) {
