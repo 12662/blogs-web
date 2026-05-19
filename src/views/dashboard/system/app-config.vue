@@ -52,6 +52,10 @@ const menuList: MenuItem[] = [
   {
     title: "高德配置",
     name: "gaode-config",
+  },
+  {
+    title: "AI 配置",
+    name: "ai-config",
   }
 ]
 
@@ -128,7 +132,8 @@ function generatePathForSingleItem(item: MenuItem): string {
     .qq-config,
     .qiniu-config,
     .jwt-config,
-    .gaode-config {
+    .gaode-config,
+    .ai-config {
       display: block;
       width: 100%;
       min-width: 0;

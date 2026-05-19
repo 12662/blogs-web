@@ -288,6 +288,7 @@ watch(() => layoutStore.state.shouldRefreshCommentList, (newVal) => {
 
         .aside-content {
           position: fixed;
+          z-index: 1200;
 
           .catalog {
             width: 420px;
@@ -458,7 +459,7 @@ watch(() => layoutStore.state.shouldRefreshCommentList, (newVal) => {
     position: fixed;
     right: 14px;
     bottom: 22px;
-    z-index: 2147483600;
+    z-index: 1200;
     width: 48px;
     height: 48px;
     align-items: center;
@@ -473,7 +474,7 @@ watch(() => layoutStore.state.shouldRefreshCommentList, (newVal) => {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 2147483601;
+    z-index: 1201;
     background-color: rgba(0, 0, 0, 0.18);
   }
 
@@ -481,7 +482,7 @@ watch(() => layoutStore.state.shouldRefreshCommentList, (newVal) => {
     position: fixed;
     top: 0;
     right: 0;
-    z-index: 2147483602;
+    z-index: 1202;
     display: block;
     width: min(82vw, 320px);
     height: 100vh;
@@ -544,6 +545,28 @@ watch(() => layoutStore.state.shouldRefreshCommentList, (newVal) => {
 </style>
 
 <style lang="scss">
+.article .md-editor,
+.article .md-editor-preview-wrapper,
+.article .md-editor-preview {
+  position: relative;
+  z-index: 0;
+}
+
+.article .md-editor-code,
+.article .md-editor-code-block,
+.article .md-editor-code-head,
+.article .md-editor-code-content,
+.article pre {
+  position: relative;
+  z-index: 0 !important;
+}
+
+.article .md-editor-code *,
+.article .md-editor-code-block *,
+.article pre * {
+  z-index: 0 !important;
+}
+
 @media (max-width: 768px) {
   html,
   body,
@@ -603,15 +626,15 @@ watch(() => layoutStore.state.shouldRefreshCommentList, (newVal) => {
   }
 
   .article .mobile-catalog-button {
-    z-index: 2147483600 !important;
+    z-index: 1200 !important;
   }
 
   .article .mobile-catalog-mask {
-    z-index: 2147483601 !important;
+    z-index: 1201 !important;
   }
 
   .article .mobile-catalog-drawer {
-    z-index: 2147483602 !important;
+    z-index: 1202 !important;
   }
 }
 </style>

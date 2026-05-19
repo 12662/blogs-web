@@ -35,12 +35,115 @@ export interface HotSearchData {
     hot_list: HotItem[];
 }
 
-export const websiteNews = (data: WebsiteNewsRequest): Promise<ApiResponse<HotSearchData>> => {
+interface ZhihuFallbackItem {
+    index?: number | string;
+    title?: string;
+    hot?: string;
+    url?: string;
+    link?: string;
+    href?: string;
+    mobilUrl?: string;
+    mobileUrl?: string;
+    desc?: string;
+    description?: string;
+}
+
+interface ZhihuFallbackResponse {
+    success?: boolean;
+    title?: string;
+    update_time?: string;
+    data?: ZhihuFallbackItem[];
+}
+
+const ZHIHU_FALLBACK_URL = 'https://api-v2.cenguigui.cn/api/juhe/hotlist.php?type=zhihu';
+
+const hasNews = (data?: HotSearchData) => {
+    return Array.isArray(data?.hot_list) && data.hot_list.length > 0;
+}
+
+const backendWebsiteNews = (data: WebsiteNewsRequest): Promise<ApiResponse<HotSearchData>> => {
     return service({
         url: '/website/news',
         method: 'get',
         params: data,
     })
+}
+
+const fetchBackendNewsSilently = async (data: WebsiteNewsRequest): Promise<ApiResponse<HotSearchData> | undefined> => {
+    try {
+        const params = new URLSearchParams({source: data.source});
+        const response = await fetch(`${import.meta.env.VITE_BASE_API}/website/news?${params.toString()}`, {
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+        return await response.json() as ApiResponse<HotSearchData>;
+    } catch {
+        return undefined;
+    }
+}
+
+const fetchZhihuFallbackNews = async (): Promise<ApiResponse<HotSearchData>> => {
+    const response = await fetch(ZHIHU_FALLBACK_URL);
+    const result = await response.json() as ZhihuFallbackResponse;
+    const hotList = (result.data || [])
+        .filter(item => item.title && (item.url || item.link || item.href || item.mobileUrl || item.mobilUrl))
+        .map((item, index) => ({
+            index: Number(item.index) || index + 1,
+            title: item.title || '',
+            description: item.description || item.desc || '',
+            image: '',
+            popularity: item.hot || '',
+            url: item.url || item.link || item.href || item.mobileUrl || item.mobilUrl || '',
+        }));
+
+    if ((result.success === false) || hotList.length === 0) {
+        return {
+            code: 1,
+            msg: '知乎热榜暂无数据',
+            data: {
+                source: '知乎热榜',
+                update_time: '',
+                hot_list: [],
+            },
+        };
+    }
+
+    return {
+        code: 0,
+        msg: 'success',
+        data: {
+            source: result.title || '知乎热榜',
+            update_time: result.update_time || '',
+            hot_list: hotList,
+        },
+    };
+}
+
+export const websiteNews = async (data: WebsiteNewsRequest): Promise<ApiResponse<HotSearchData>> => {
+    if (data.source !== 'zhihu') {
+        return backendWebsiteNews(data);
+    }
+
+    const backendResult = await fetchBackendNewsSilently(data);
+    if (backendResult?.code === 0 && hasNews(backendResult.data)) {
+        return backendResult;
+    }
+
+    try {
+        return await fetchZhihuFallbackNews();
+    } catch {
+        return {
+            code: 1,
+            msg: '知乎热榜暂无数据',
+            data: {
+                source: '知乎热榜',
+                update_time: '',
+                hot_list: [],
+            },
+        };
+    }
 }
 
 export interface WebsiteCalendarResponse {

@@ -20,7 +20,6 @@
           <el-row>{{ userStore.state.userInfo.username }}</el-row>
           <el-row>{{ userStore.state.userInfo.address }}</el-row>
         </div>
-        <el-row class="uuid">uuid：{{ userStore.state.userInfo.uuid }}</el-row>
         <div class="container">
           <el-row>签名：{{ userStore.state.userInfo.signature }}</el-row>
           <div class="action-button">
@@ -239,10 +238,6 @@ const qqLogin = async () => {
       justify-content: center;
       margin: 5px;
     }
-  }
-
-  .uuid {
-    margin: 10px 20px;
   }
 
   .container {

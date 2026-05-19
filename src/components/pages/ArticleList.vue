@@ -283,13 +283,12 @@ const handleCurrentChange = (val: number) => {
     }
 
     .description {
-      height: 120px;
       display: flex;
       flex-direction: column;
       cursor: pointer;
 
       .title {
-        font-size: 24px;
+        font-size: 20px;
         margin-bottom: 10px;
       }
 
