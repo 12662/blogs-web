@@ -106,6 +106,8 @@ import {articleIsLike, articleLike, type ArticleLikeRequest} from "@/api/article
 import {type Comment, commentCreate, type CommentCreateRequest, commentInfoByArticleID} from "@/api/comment";
 import {useLayoutStore} from "@/stores/layout";
 import {useUserStore} from "@/stores/user";
+import {updateShareMeta} from "@/utils/shareMeta";
+import {setupWechatArticleShare} from "@/utils/wechatShare";
 
 const mdID = "md-id"
 
@@ -134,6 +136,20 @@ const getArticleInfo = async () => {
   const res = await articleInfoByID(articleID.value as string)
   if (res.code === 0) {
     articleInfo.value = res.data
+    const shareTitle = res.data.title || "文章详情"
+    const shareDescription = res.data.abstract || res.data.keyword || shareTitle
+    updateShareMeta({
+      title: shareTitle,
+      description: shareDescription,
+      image: res.data.cover,
+      type: "article",
+    })
+    void setupWechatArticleShare({
+      title: shareTitle,
+      desc: shareDescription,
+      link: window.location.href.split("#")[0],
+      imgUrl: res.data.cover,
+    })
   } else {
     await router.push({name: "404"})
   }
